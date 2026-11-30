@@ -306,7 +306,7 @@ parts:
   # (set by ovms-env) wherever the tree is mounted. No layout is needed.
   gpu-runtime:
     source: https://github.com/canonical/intel-compute-runtime-bundle.git
-    source-tag: 26.22.38646.4
+    source-tag: 26.40.40196.8
     plugin: make
     build-packages:
       - wget
