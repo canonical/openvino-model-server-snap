@@ -89,6 +89,15 @@ def set_tag(text, part, tag):
 
 
 # --- resolve ------------------------------------------------------------------
+def gpu_driver(makefile, versions):
+    """Ubuntu 24.04 GPU driver: quoted in the Makefile up to 2026.4,
+    GPU_DRIVER_VERSION_UBUNTU24 in versions.mk from 2026.5."""
+    m = re.search(r"ifeq \(\$\(BASE_OS_TAG\),24\.04\)[^\n]*\n(?:[^\n]*\n){0,3}?\s*INSTALL_DRIVER_VERSION \?= \"([^\"]+)\"", makefile)
+    if m:
+        return m.group(1)
+    return search(r"(?m)^GPU_DRIVER_VERSION_UBUNTU24\s*\?=\s*(\S+)", versions, "Ubuntu 24.04 GPU driver version")
+
+
 def ovms_deps(tag):
     """Versions an OVMS release pins."""
     versions = gh_file("openvinotoolkit/model_server", "versions.mk", tag)
@@ -98,8 +107,9 @@ def ovms_deps(tag):
     deps = {
         "openvino": pkg,
         "opencv": search(r"ARG OPENCV_VERSION=(\S+)", dockerfile, "OPENCV_VERSION"),
-        "azure-sdk": search(r"--branch (azure-storage-blobs_\S+)", dockerfile, "azure-sdk branch"),
-        "gpu-driver": search(r"ifeq \(\$\(BASE_OS_TAG\),24\.04\)[^\n]*\n(?:[^\n]*\n){0,3}?\s*INSTALL_DRIVER_VERSION \?= \"([^\"]+)\"", makefile, "Ubuntu 24.04 INSTALL_DRIVER_VERSION"),
+        # A git branch up to 2026.4, a release tarball URL from 2026.5.
+        "azure-sdk": search(r"(?:--branch |/tags/)(azure-storage-blobs_[\w.]+?)(?:\.tar\.gz|\s)", dockerfile, "azure-sdk tag"),
+        "gpu-driver": gpu_driver(makefile, versions),
     }
     cmake = gh_file("openvinotoolkit/openvino", "cmake/dependencies.cmake", deps["openvino"])
     deps["onetbb"] = "v" + search(r"oneapi-tbb-([\d.]+)-lin-release\.tgz", cmake, "oneTBB version in OpenVINO dependencies.cmake")
