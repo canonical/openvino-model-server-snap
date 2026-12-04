@@ -1,6 +1,6 @@
 #!/bin/bash
 # Turn an openvino-model-server-2404 snap into the release tarball:
-#   openvino-model-server-2404_<version>_<arch>.tar.gz  (+ .sha256)
+#   openvino-model-server-2404_<arch>.tar.gz  (+ .sha256)
 # The tarball holds the snap's ovms/ and gpu-runtime/ trees unchanged, so it
 # has the same bits as the snap.
 #
@@ -23,7 +23,7 @@ unsquashfs -q -d "$work/root" "$snap_file" ovms gpu-runtime >/dev/null
 [ -x "$work/root/ovms/bin/ovms" ] || { echo "ERROR: ovms/bin/ovms missing in snap" >&2; exit 1; }
 [ -d "$work/root/gpu-runtime" ] || { echo "ERROR: gpu-runtime missing in snap" >&2; exit 1; }
 
-name="openvino-model-server-2404_${version}_${arch}.tar.gz"
+name="openvino-model-server-2404_${arch}.tar.gz"
 mkdir -p "$out_dir"
 tar -C "$work/root" --owner=0 --group=0 --sort=name -czf "$out_dir/$name" ovms gpu-runtime
 ( cd "$out_dir" && sha256sum "$name" > "$name.sha256" && cat "$name.sha256" )

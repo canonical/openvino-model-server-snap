@@ -168,7 +168,7 @@ The provider has two content slots, so `snap connect` needs the slot name.
 ### 3. Release tarball (build time)
 
 Each GitHub release (tag `<version>-rev<revision>`, matching the store
-revision) has `openvino-model-server-2404_<version>_amd64.tar.gz`, its
+revision) has `openvino-model-server-2404_amd64.tar.gz`, its
 `.sha256` and the `.snap` attached. The tarball contains the same `ovms/` and
 `gpu-runtime/` trees as that snap revision, unpacked from the published snap.
 You can use it in a snap (pick the release tag you want):
@@ -177,7 +177,7 @@ You can use it in a snap (pick the release tag you want):
 parts:
   openvino-model-server:
     plugin: dump
-    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev1/openvino-model-server-2404_2026.4.1_amd64.tar.gz
+    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev1/openvino-model-server-2404_amd64.tar.gz
     source-checksum: sha256/<from the .sha256 asset>
     stage:
       - ovms
