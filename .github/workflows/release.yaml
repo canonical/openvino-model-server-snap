@@ -153,13 +153,12 @@ jobs:
         id: download
         shell: bash
         env:
-          VERSION: ${{ needs.resolve-snap-info.outputs.version }}
           REVISION: ${{ needs.resolve-snap-info.outputs.revision }}
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y squashfs-tools
           snap download ${SNAP_NAME} --revision="${REVISION}" --basename=snap
           mkdir -p dist
-          cp snap.snap "dist/${SNAP_NAME}_${VERSION}_amd64.snap"
+          cp snap.snap "dist/${SNAP_NAME}_amd64.snap"
       - name: Check the tree is self-contained
         shell: bash
         run: |
