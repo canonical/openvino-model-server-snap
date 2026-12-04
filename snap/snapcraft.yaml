@@ -60,10 +60,16 @@ parts:
   # Build-time view of openvino-toolkit-2404 in its original layout (headers,
   # CMake configs, libraries). Nothing from this part is primed. The runtime
   # files are copied into ovms/lib by the openvino-runtime part.
+  #
+  # Pinned to one store revision (stage-snaps only takes a channel), so a
+  # rebuild gets the same toolkit even when the channel moves. Updated by
+  # .github/scripts/upstream-versions.py from openvino-toolkit-2404 <major>/stable.
+  # openvino-toolkit-2404 2026/stable revision 65 (2026.4.1)
   openvino-toolkit-dev:
-    plugin: nil
-    stage-snaps:
-      - openvino-toolkit-2404/2026/stable
+    plugin: dump
+    source: https://api.snapcraft.io/api/v1/snaps/download/7dC17I9YNbwu44IronrxNcWtA0QT8nfq_65.snap
+    source-type: snap
+    source-checksum: sha3_384/200f432ae576003f05248738726ee32cbe86211b8b0ccf005c1be12e16864350d0bb13979d62352535974a8b0543ddd6
     stage:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libopenvino*
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/openvino-*

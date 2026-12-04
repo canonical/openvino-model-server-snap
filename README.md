@@ -2,7 +2,7 @@
 
 OpenVINO Model Server (OVMS) built from source against the OpenVINO runtime of
 the [openvino-toolkit-2404](https://snapcraft.io/openvino-toolkit-2404)
-snap (2026/stable), for use by inference snaps.
+snap (a pinned 2026/stable revision), for use by inference snaps.
 
 | Component        | Version / source                                              |
 |------------------|---------------------------------------------------------------|
@@ -254,7 +254,7 @@ The workflows follow those of
 - `cla.yaml` checks that pull request authors have signed the Canonical CLA.
 - `upstream-release-check.yaml` (weekly, or manual) runs
   `.github/scripts/upstream-versions.py` and opens one PR that bumps OVMS and
-  everything it pins: the `openvino-toolkit-2404` track, OpenCV, the Azure SDK
+  everything it pins: the `openvino-toolkit-2404` revision, OpenCV, the Azure SDK
   and oneTBB, plus the newest `intel-compute-runtime-bundle` tag. A new OVMS
   release is only picked up once `openvino-toolkit-2404` `<major>/stable` has
   the OpenVINO version it pins. Until then a warning is logged.
