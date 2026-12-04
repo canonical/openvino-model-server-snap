@@ -9,8 +9,10 @@ name: Upstream release check
 #   version that OVMS release pins. Otherwise OVMS stays where it is and a
 #   warning is logged, so the snap never builds OVMS against a different
 #   OpenVINO than upstream does.
-# - openvino-toolkit-2404 track, OpenCV, Azure SDK and oneTBB: the versions
-#   that OVMS release (and its OpenVINO) pin.
+# - openvino-toolkit-2404: pinned to the <major>/stable revision (store URL
+#   and sha3-384) once it has the OpenVINO version that OVMS release pins.
+# - OpenCV, Azure SDK and oneTBB: the versions that OVMS release (and its
+#   OpenVINO) pin.
 # - gpu-runtime: newest canonical/intel-compute-runtime-bundle tag.
 #
 # All bumps go in one PR because they have to move together.
