@@ -156,7 +156,7 @@ jobs:
         env:
           REVISION: ${{ needs.resolve-snap-info.outputs.revision }}
         run: |
-          sudo apt-get -qq update && sudo apt-get -qq install -y squashfs-tools
+          sudo apt-get -qq update && sudo apt-get -qq install -y squashfs-tools python3-yaml
           snap download ${SNAP_NAME} --revision="${REVISION}" --basename=snap
           mkdir -p dist
           cp snap.snap "dist/${SNAP_NAME}_amd64.snap"
@@ -166,6 +166,12 @@ jobs:
           sudo snap install core24
           unsquashfs -q -d unpacked snap.snap ovms
           tests/check-tree.sh unpacked/ovms
+      - name: List the component versions
+        shell: bash
+        run: |
+          unsquashfs -q -d info snap.snap snap/manifest.yaml ovms/metadata.json gpu-runtime/VERSION
+          .github/scripts/release-versions.py info > versions.md
+          cat versions.md >> "$GITHUB_STEP_SUMMARY"
       - name: Make the release tarball
         shell: bash
         run: |
@@ -197,7 +203,10 @@ jobs:
             body="Changes since the previous release: https://github.com/${GITHUB_REPOSITORY}/compare/${prev_tag}...${TAG_NAME}"
           fi
 
+          printf '%s\n\n## Component versions\n\n' "$body" > notes.md
+          cat versions.md >> notes.md
+
           gh release create "${TAG_NAME}" \
             --title "${release_name}" \
-            --notes "${body}" \
+            --notes-file notes.md \
             dist/*.tar.gz dist/*.sha256 dist/*.snap
