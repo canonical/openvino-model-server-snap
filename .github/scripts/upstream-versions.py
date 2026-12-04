@@ -24,14 +24,33 @@ Prints a summary and, when run in GitHub Actions, writes outputs to
 $GITHUB_OUTPUT: update (true/false), ovms_tag, openvino_version, summary
 (multi-line Markdown table). Uses $GH_TOKEN for the GitHub API if set.
 """
+import http.client
 import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 
 YAML = sys.argv[1] if len(sys.argv) > 1 else "snap/snapcraft.yaml"
 TOOLKIT = "openvino-toolkit-2404"
+
+# The Snap Store (and GitHub) API fail transiently, so retry with exponential
+# backoff: waits of 30, 60, 120, 240 and 480 s (about 15 minutes) before giving
+# up. The workflow doesn't need to be fast.
+ATTEMPTS = 6
+FIRST_DELAY = 30
+MAX_DELAY = 600
+
+
+def transient(err):
+    """Network errors, timeouts, 5xx and 429 are worth retrying; other HTTP
+    errors (e.g. 404) are real and fail at once."""
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code >= 500 or err.code == 429
+    return isinstance(err, (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError))
+
 
 def get(url, raw=True):
     headers = {"User-Agent": "upstream-versions"}
@@ -41,8 +60,17 @@ def get(url, raw=True):
             headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
     if "api.snapcraft.io" in url:
         headers["Snap-Device-Series"] = "16"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
-        return r.read().decode()
+    delay = FIRST_DELAY
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:
+                return r.read().decode()
+        except Exception as err:
+            if attempt == ATTEMPTS or not transient(err):
+                raise
+            print(f"GET {url} failed: {err} (attempt {attempt}/{ATTEMPTS}), retrying in {delay}s", file=sys.stderr)
+            time.sleep(delay)
+            delay = min(delay * 2, MAX_DELAY)
 
 
 def gh_file(repo, path, ref):
