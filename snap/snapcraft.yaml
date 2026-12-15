@@ -64,12 +64,12 @@ parts:
   # Pinned to one store revision (stage-snaps only takes a channel), so a
   # rebuild gets the same toolkit even when the channel moves. Updated by
   # .github/scripts/upstream-versions.py from openvino-toolkit-2404 <major>/stable.
-  # openvino-toolkit-2404 2026/stable revision 65 (2026.4.1)
+  # openvino-toolkit-2404 2026/stable revision 71 (2026.5.1)
   openvino-toolkit-dev:
     plugin: dump
-    source: https://api.snapcraft.io/api/v1/snaps/download/7dC17I9YNbwu44IronrxNcWtA0QT8nfq_65.snap
+    source: https://api.snapcraft.io/api/v1/snaps/download/7dC17I9YNbwu44IronrxNcWtA0QT8nfq_71.snap
     source-type: snap
-    source-checksum: sha3_384/200f432ae576003f05248738726ee32cbe86211b8b0ccf005c1be12e16864350d0bb13979d62352535974a8b0543ddd6
+    source-checksum: sha3_384/d017e09a4a74f03b16560ade034ab79d7b9234946d54c02a13bb949d09de9604d65bd9853e24f42e10ff010e6ec49c49
     stage:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libopenvino*
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/openvino-*
@@ -103,7 +103,7 @@ parts:
       find "$lib" -maxdepth 1 -type f -name '*.so*' -exec patchelf --set-rpath '$ORIGIN' {} +
       find "$lib"/openvino-* -type f -name '*.so' -exec patchelf --set-rpath '$ORIGIN/..' {} +
 
-  # oneTBB 2021.13.1 (the version upstream OpenVINO 2026.4.1 pins) built with
+  # oneTBB 2021.13.1 (the version upstream OpenVINO 2026.5.1 pins) built with
   # the tpause idle backoff disabled. With GCC >= 11, oneTBB's prolonged_pause()
   # uses _tpause(0, ...) on WAITPKG CPUs (Alder Lake and later), which made CPU
   # inference about 5% slower than Intel's prebuilt oneTBB (built with GCC 10,
@@ -236,7 +236,7 @@ parts:
     after: [openvino-toolkit-dev, openvino-runtime, onetbb, opencv, azure-sdk]
     plugin: nil
     source: https://github.com/openvinotoolkit/model_server.git
-    source-tag: v2026.4.1
+    source-tag: v2026.5.1
     source-depth: 1
     build-environment:
       - PIP_BREAK_SYSTEM_PACKAGES: "1"
@@ -312,7 +312,7 @@ parts:
   # (set by ovms-env) wherever the tree is mounted. No layout is needed.
   gpu-runtime:
     source: https://github.com/canonical/intel-compute-runtime-bundle.git
-    source-tag: 26.22.38646.4
+    source-tag: 26.44.40734.8
     plugin: make
     build-packages:
       - wget
