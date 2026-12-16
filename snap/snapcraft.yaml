@@ -1,25 +1,33 @@
 name: openvino-model-server-2404
 base: core24
 title: OpenVINO Model Server
-summary: OpenVINO Model Server built against the openvino-toolkit-2404 runtime
+summary: OpenVINO Model Server
 description: |
   OpenVINO Model Server (OVMS) built from source, bundled with the OpenVINO
   runtime (core, GenAI, tokenizers, CPU/GPU/NPU plugins) from the
   openvino-toolkit-2404 snap.
 
-  Everything lives in a single relocatable tree under $SNAP/ovms (bin/ovms,
-  lib/, share/). Every binary finds its libraries via RUNPATH, so the tree
-  works unchanged when it is:
+  Models are stored under ~/snap/openvino-model-server-2404/current.
 
-    * staged into another snap at build time (stage-snaps),
-    * mounted into another snap at runtime (content interface
-      "openvino-model-server-2404"), or
-    * unpacked from the release tarball.
+  Serve an LLM from Hugging Face on the CPU (it is downloaded on first run):
 
-  Intel GPU user-space drivers (OpenCL ICD, IGC, Level Zero GPU driver from
-  intel-compute-runtime-bundle) are bundled in a separate $SNAP/gpu-runtime
-  tree, exported through a second content slot so consumers can pick their
-  own. Intel NPU drivers come from the intel-npu-driver snap (npu-libs).
+    M=~/snap/openvino-model-server-2404/current/models
+    openvino-model-server-2404.ovms --source_model OpenVINO/Qwen3-4B-int4-ov \
+      --model_repository_path $M --rest_port 8000 --target_device CPU
+
+  Then send it an OpenAI-compatible chat request:
+
+    curl http://localhost:8000/v3/chat/completions \
+      -H "Content-Type: application/json" \
+      -d '{"model": "OpenVINO/Qwen3-4B-int4-ov",
+           "messages": [{"role": "user", "content": "Hello!"}]}'
+
+  For an Intel GPU, use --target_device GPU. For an Intel NPU, install the NPU
+  driver first and use --target_device NPU:
+
+    sudo snap install intel-npu-driver
+
+  Run openvino-model-server-2404.ovms --help for all options.
 adopt-info: ovms
 grade: stable
 confinement: strict
