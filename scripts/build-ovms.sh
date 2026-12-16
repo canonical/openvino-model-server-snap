@@ -1,8 +1,8 @@
 #!/bin/bash
-# Build OVMS (python_off, mediapipe on) with Bazel inside the snapcraft build
+# Build OVMS (mediapipe on) with Bazel inside the snapcraft build
 # environment, against the OpenVINO runtime staged from openvino-toolkit-2404.
 #
-# Mirrors the "build" stage of upstream Dockerfile.ubuntu (v2026.4.1) with the
+# Mirrors the "build" stage of upstream Dockerfile.ubuntu (v2026.5.1) with the
 # OpenVINO / OpenCV / Azure SDK locations redirected from /opt/... to
 # $CRAFT_STAGE.  Called from the ovms part's override-build.
 set -euxo pipefail
@@ -11,7 +11,7 @@ set -euxo pipefail
 JOBS="${CRAFT_PARALLEL_BUILD_COUNT:-$(nproc)}"
 BAZEL_VERSION="$(cat .bazelversion)"
 PROJECT_VERSION="${OVMS_VERSION:?}"
-BAZEL_FLAGS=(--strip=always --config=mp_on_py_off --//:distro=ubuntu)
+BAZEL_FLAGS=(--strip=always --config=mp_on --//:distro=ubuntu)
 triplet="$CRAFT_ARCH_TRIPLET_BUILD_FOR"
 
 # --- Bazel (same installer as upstream; cached across rebuilds) -------------
@@ -62,22 +62,18 @@ export OpenVINO_DIR=/opt/intel/openvino/runtime/cmake
 
 # Version strings (Dockerfile.ubuntu)
 sed -i -e "s|REPLACE_PROJECT_VERSION|${PROJECT_VERSION}|g" \
-       -e "s|REPLACE_BAZEL_BUILD_FLAGS|${BAZEL_FLAGS[*]}|g" src/version.hpp
+       -e "s|REPLACE_BAZEL_BUILD_FLAGS|${BAZEL_FLAGS[*]}|g" src/version.cpp
 
 export TF_SYSTEM_LIBS=curl
 export LD_LIBRARY_PATH="$ov_root/lib/intel64:$CRAFT_STAGE/usr/lib/$triplet:$CRAFT_STAGE/opt/opencv/lib:$CRAFT_STAGE/opt/azure-sdk/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export OPENVINO_TOKENIZERS_PATH_GENAI="$ov_root/lib/intel64/libopenvino_tokenizers.so"
 
-# --- python3 switching, as upstream: 3.10 for deps + TF, 3.12 for ovms ------
-restore_python() { ln -sf python3.12 /usr/bin/python3; }
-trap restore_python EXIT
-ln -sf python3.10 /usr/bin/python3
+# Upstream 2026.5 builds everything with the default python3 (3.12 on 24.04).
 python3 --version
 bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" //:ovms_dependencies
-bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" @org_tensorflow//tensorflow/core:framework
-restore_python
-python3 --version
 
+# Python support (//src/python:libovmspython, libpython_calculators) is left
+# out: it needs libpython3.12, which core24 does not ship.
 bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" //src:ovms
 bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" //third_party:espeak_ng //third_party:espeak_ng_data
 

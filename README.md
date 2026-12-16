@@ -6,7 +6,7 @@ snap (a pinned 2026/stable revision), for use by inference snaps.
 
 | Component        | Version / source                                              |
 |------------------|---------------------------------------------------------------|
-| OVMS             | 2026.4.1 (`--config=mp_on_py_off`, MediaPipe on, Python off)  |
+| OVMS             | 2026.5.1 (`--config=mp_on`, MediaPipe on, no Python support)   |
 | OpenVINO         | 2026.4.1, GenAI + tokenizers 2026.4.1.0, from openvino-toolkit-2404 |
 | oneTBB           | 2021.13.1 built with the `tpause` backoff disabled ([openvino-toolkit-snap#54](https://github.com/canonical/openvino-toolkit-snap/issues/54)) |
 | OpenCV           | 4.14.0 (same module set as upstream OVMS)                     |
