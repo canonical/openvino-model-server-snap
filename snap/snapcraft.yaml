@@ -50,12 +50,6 @@ plugs:
     content: npu-libs-2404
     target: $SNAP/npu-libs
 
-# python3.10 is needed by the TensorFlow part of the OVMS Bazel build
-# (upstream Dockerfile.ubuntu installs it from the same PPA).
-package-repositories:
-  - type: apt
-    ppa: deadsnakes/ppa
-
 parts:
   # Build-time view of openvino-toolkit-2404 in its original layout (headers,
   # CMake configs, libraries). Nothing from this part is primed. The runtime
@@ -276,8 +270,6 @@ parts:
       - opencl-c-headers
       - python3-pip
       - python3.12-dev
-      - python3.10-dev
-      - python3.10-venv
     # Runtime libraries that core24 lacks. They are moved into ovms/lib by
     # package-ovms.sh so the tree stays self-contained.
     stage-packages:
@@ -288,7 +280,6 @@ parts:
       craftctl set version="$(git describe --tags --abbrev=0 | sed 's/^v//')"
     override-build: |
       export OVMS_VERSION="$(git -C "$CRAFT_PART_SRC" describe --tags --abbrev=0 | sed 's/^v//')"
-      python3.10 -m pip install "numpy<2.0.0" --no-cache-dir
       python3.12 -m pip install "Jinja2==3.1.6" "MarkupSafe==3.0.2" "numpy<2.0.0" --no-cache-dir
       "$CRAFT_PROJECT_DIR/scripts/build-ovms.sh"
       "$CRAFT_PROJECT_DIR/scripts/package-ovms.sh"
