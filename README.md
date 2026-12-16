@@ -1,16 +1,23 @@
 # openvino-model-server-2404
 
+[![openvino-model-server-2404](https://img.shields.io/snapcraft/v/openvino-model-server-2404/latest/stable?label=latest%2Fstable)](https://snapcraft.io/openvino-model-server-2404)
+
 OpenVINO Model Server (OVMS) built from source against the OpenVINO runtime of
 the [openvino-toolkit-2404](https://snapcraft.io/openvino-toolkit-2404)
 snap (a pinned 2026/stable revision), for use by inference snaps.
 
-| Component        | Version / source                                              |
+| Component        | Source                                                        |
 |------------------|---------------------------------------------------------------|
-| OVMS             | 2026.5.1 (`--config=mp_on`, MediaPipe on, no Python support)   |
-| OpenVINO         | 2026.4.1, GenAI + tokenizers 2026.4.1.0, from openvino-toolkit-2404 |
-| oneTBB           | 2021.13.1 built with the `tpause` backoff disabled ([openvino-toolkit-snap#54](https://github.com/canonical/openvino-toolkit-snap/issues/54)) |
-| OpenCV           | 4.14.0 (same module set as upstream OVMS)                     |
+| OVMS             | Upstream release (`--config=mp_on`: MediaPipe on, no Python support) |
+| OpenVINO         | OpenVINO, GenAI and tokenizers from openvino-toolkit-2404     |
+| oneTBB           | Built with the `tpause` backoff disabled ([openvino-toolkit-snap#54](https://github.com/canonical/openvino-toolkit-snap/issues/54)) |
+| OpenCV           | Same module set as upstream OVMS                              |
+| GPU runtime      | intel-compute-runtime-bundle                                  |
 | Base             | core24                                                        |
+
+The component versions of each build are listed in the GitHub release notes
+and in `ovms/metadata.json` and `gpu-runtime/VERSION` inside the snap. The
+pinned versions are in `snap/snapcraft.yaml`.
 
 ## What's in the snap
 
@@ -21,12 +28,12 @@ ovms/
   bin/ovms
   bin/ovms-env              optional wrapper: adds the GPU runtime and NPU
                             libraries to the library path, then runs ovms
-  lib/                      OVMS, OpenVINO, plugins (lib/openvino-2026.4.1/), TBB,
+  lib/                      OVMS, OpenVINO, plugins (lib/openvino-<version>/), TBB,
                             OpenCV, Azure SDK, libcurl, libxml2, ...
   share/espeak-ng-data/
   LICENSE  thirdparty-licenses/  metadata.json
 gpu-runtime/                Intel GPU user-space runtime from
-                            intel-compute-runtime-bundle 26.22.38646.4:
+                            intel-compute-runtime-bundle:
   usr/lib/x86_64-linux-gnu/ OpenCL ICD loader, IGC, Level Zero GPU driver, GMM,
                             intel-opencl/ (current + legacy platforms)
   etc/OpenCL/vendors/       ICD files using bare library names (relocatable)
@@ -177,7 +184,7 @@ You can use it in a snap (pick the release tag you want):
 parts:
   openvino-model-server:
     plugin: dump
-    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev1/openvino-model-server-2404_amd64.tar.gz
+    source: https://github.com/canonical/openvino-model-server-snap/releases/download/<version>-rev<revision>/openvino-model-server-2404_amd64.tar.gz
     source-checksum: sha256/<from the .sha256 asset>
     stage:
       - ovms
