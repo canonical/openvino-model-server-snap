@@ -20,10 +20,10 @@ mkdir -p "$out/bin" "$out/lib" "$out/thirdparty-licenses"
 
 # Bazel-built shared libraries (same filters as upstream create_package.sh)
 find "$src"/bazel-out/k8-*/bin -iname '*.so*' ! -type d ! -name "libgtest.so" \
-  ! -name "*params" ! -name "*.hana.*" ! -name "py_generate_pipeline.cpython*" \
+  ! -name "*params" ! -name "*.hana.*" ! -name "*.repo_mapping" ! -name "*runfiles_manifest*" ! -name "py_generate_pipeline.cpython*" \
   ! -name "lib_node_*" ! -name "libazure-*" ! -name "pyovms.so" \
-  ! -path "*/_solib_k8/*" ! -path "*test_python_binding*" ! -name "*libpython*" \
-  -exec cp -vP {} "$out/lib/" \;
+  ! -path "*/_solib_k8/*" ! -path "*test_python_binding*" ! -name "*libpython*" ! -name "libovmspython.so" \
+  -exec cp -vLf --remove-destination {} "$out/lib/" \;
 ( cd "$out/lib" && rm -fv libcurl.so* libssl.so libexternal_Szlib_Slibzlib.so \
     libinference_calculator_cc_proto.so libzlib.so libface_detection_cc_proto.so \
     libface_detection_options_registry.so libinference_calculator_options_registry.so \
@@ -64,6 +64,12 @@ if [ -n "$espeak_real" ]; then
     ln -s libespeak-ng.so.1 libespeak-ng.so )
 fi
 
+# Bazel outputs are often symlinks into its cache; nothing may point outside
+# the tree.
+if find "$out" -type l -lname '/*' | grep .; then
+  echo "absolute symlinks in $out" >&2; exit 1
+fi
+
 # ovms binary and RUNPATHs
 cp -v "$src/bazel-bin/src/ovms" "$out/bin/ovms"
 chmod u+w "$out/bin/ovms"
@@ -98,7 +104,7 @@ cat > "$out/metadata.json" <<EOF
     "OPENVINO GenAI": "${genai_ver}",
     "OPENVINO source": "${toolkit_src} snap",
     "oneTBB": "2021.13.1 (tpause backoff disabled)",
-    "BAZEL_BUILD_FLAGS": "--strip=always --config=mp_on_py_off --//:distro=ubuntu",
+    "BAZEL_BUILD_FLAGS": "--strip=always --config=mp_on --//:distro=ubuntu",
     "BASE": "core24 / Ubuntu 24.04"
 }
 EOF
