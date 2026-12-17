@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build OVMS (mediapipe on) with Bazel inside the snapcraft build
-# environment, against the OpenVINO runtime staged from openvino-toolkit-2404.
+# environment, against the OpenVINO runtime staged from openvino-toolkit-2604.
 #
 # Mirrors the "build" stage of upstream Dockerfile.ubuntu (v2026.5.1) with the
 # OpenVINO / OpenCV / Azure SDK locations redirected from /opt/... to
@@ -37,6 +37,9 @@ cp -a "$CRAFT_STAGE/usr/runtime/include/openvino/genai" "$ov_root/include/openvi
 for lib in libopenvino.so libopenvino_genai.so libopenvino_tokenizers.so; do
   cp -L "$CRAFT_STAGE/usr/lib/$triplet/$lib" "$ov_root/lib/intel64/$lib"
 done
+# libopenvino_genai.so needs the GGUF frontend. Put it next to genai so the
+# linker can resolve it when linking ovms.
+cp -a "$CRAFT_STAGE"/usr/lib/$triplet/libopenvino_gguf_frontend.so* "$ov_root/lib/intel64/"
 # CMake package configs (used by rules_foreign_cc builds, e.g. mediapipe's
 # model_api, via -DOpenVINO_DIR=/opt/intel/openvino/runtime/cmake). Wrappers
 # include the toolkit's real config files so their relative import prefix
@@ -68,12 +71,12 @@ export TF_SYSTEM_LIBS=curl
 export LD_LIBRARY_PATH="$ov_root/lib/intel64:$CRAFT_STAGE/usr/lib/$triplet:$CRAFT_STAGE/opt/opencv/lib:$CRAFT_STAGE/opt/azure-sdk/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export OPENVINO_TOKENIZERS_PATH_GENAI="$ov_root/lib/intel64/libopenvino_tokenizers.so"
 
-# Upstream 2026.5 builds everything with the default python3 (3.12 on 24.04).
+# Upstream 2026.5 builds everything with the default python3 (3.14 on 26.04).
 python3 --version
 bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" //:ovms_dependencies
 
 # Python support (//src/python:libovmspython, libpython_calculators) is left
-# out: it needs libpython3.12, which core24 does not ship.
+# out: it needs libpython3, which core26 does not ship.
 bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" //src:ovms
 bazel build --jobs="$JOBS" "${BAZEL_FLAGS[@]}" //third_party:espeak_ng //third_party:espeak_ng_data
 

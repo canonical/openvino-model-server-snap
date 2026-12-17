@@ -1,18 +1,18 @@
-name: openvino-model-server-2404
-base: core24
+name: openvino-model-server-2604
+base: core26
 title: OpenVINO Model Server
 summary: OpenVINO Model Server
 description: |
   OpenVINO Model Server (OVMS) built from source, bundled with the OpenVINO
   runtime (core, GenAI, tokenizers, CPU/GPU/NPU plugins) from the
-  openvino-toolkit-2404 snap.
+  openvino-toolkit-2604 snap.
 
-  Models are stored under ~/snap/openvino-model-server-2404/current.
+  Models are stored under ~/snap/openvino-model-server-2604/current.
 
   Serve an LLM from Hugging Face on the CPU (it is downloaded on first run):
 
-    M=~/snap/openvino-model-server-2404/current/models
-    openvino-model-server-2404.ovms --source_model OpenVINO/Qwen3-4B-int4-ov \
+    M=~/snap/openvino-model-server-2604/current/models
+    openvino-model-server-2604.ovms --source_model OpenVINO/Qwen3-4B-int4-ov \
       --model_repository_path $M --rest_port 8000 --target_device CPU
 
   Then send it an OpenAI-compatible chat request:
@@ -27,7 +27,7 @@ description: |
 
     sudo snap install intel-npu-driver
 
-  Run openvino-model-server-2404.ovms --help for all options.
+  Run openvino-model-server-2604.ovms --help for all options.
 adopt-info: ovms
 grade: stable
 confinement: strict
@@ -43,35 +43,37 @@ platforms:
 slots:
   openvino-model-server:
     interface: content
-    content: openvino-model-server-2404
+    content: openvino-model-server-2604
     read:
       - $SNAP/ovms
   intel-gpu-runtime:
     interface: content
-    content: openvino-model-server-2404-gpu-runtime
+    content: openvino-model-server-2604-gpu-runtime
     read:
       - $SNAP/gpu-runtime
 
 plugs:
   npu-libs:
     interface: content
-    content: npu-libs-2404
+    content: npu-libs-2604
     target: $SNAP/npu-libs
 
 parts:
-  # Build-time view of openvino-toolkit-2404 in its original layout (headers,
+  # Build-time view of openvino-toolkit-2604 in its original layout (headers,
   # CMake configs, libraries). Nothing from this part is primed. The runtime
   # files are copied into ovms/lib by the openvino-runtime part.
   #
   # Pinned to one store revision (stage-snaps only takes a channel), so a
   # rebuild gets the same toolkit even when the channel moves. Updated by
-  # .github/scripts/upstream-versions.py from openvino-toolkit-2404 <major>/stable.
-  # openvino-toolkit-2404 2026/stable revision 71 (2026.5.1)
+  # .github/scripts/upstream-versions.py from openvino-toolkit-2604 <major>/stable.
+  # TEMPORARY: openvino-toolkit-2604 is not in the store yet, so this uses a
+  # local build placed in the project directory. Restore the store URL and
+  # source-checksum once it is published.
+  # openvino-toolkit-2604 local revision 0 (2026.5.1)
   openvino-toolkit-dev:
     plugin: dump
-    source: https://api.snapcraft.io/api/v1/snaps/download/7dC17I9YNbwu44IronrxNcWtA0QT8nfq_71.snap
+    source: openvino-toolkit-2604_2026.5.1_amd64.snap
     source-type: snap
-    source-checksum: sha3_384/d017e09a4a74f03b16560ade034ab79d7b9234946d54c02a13bb949d09de9604d65bd9853e24f42e10ff010e6ec49c49
     stage:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libopenvino*
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/openvino-*
@@ -86,7 +88,7 @@ parts:
     prime:
       - -usr
 
-  # OpenVINO runtime from openvino-toolkit-2404, flattened into ovms/lib. The
+  # OpenVINO runtime from openvino-toolkit-2604, flattened into ovms/lib. The
   # plugin directory stays a sibling of libopenvino, where OpenVINO looks for it.
   # TBB comes from the onetbb part instead of the toolkit.
   openvino-runtime:
@@ -97,7 +99,7 @@ parts:
     override-build: |
       src="$CRAFT_STAGE/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR"
       lib="$CRAFT_PART_INSTALL/ovms/lib"
-      lic="$CRAFT_PART_INSTALL/ovms/thirdparty-licenses/openvino-toolkit-2404"
+      lic="$CRAFT_PART_INSTALL/ovms/thirdparty-licenses/openvino-toolkit-2604"
       mkdir -p "$lib" "$lic"
       cp -a "$src"/libopenvino* "$src"/openvino-* "$src"/libhwloc.so.* \
             "$src"/libsnappy.so.* "$src"/libOpenCL.so.* "$lib/"
@@ -219,6 +221,10 @@ parts:
       # Same as the "Azure SDK" section of model_server Dockerfile.ubuntu
       prefix="$CRAFT_PART_INSTALL/opt/azure-sdk"
       echo "# no-op: use system libcurl and openssl" > "$CRAFT_PART_BUILD/no-vcpkg.cmake"
+      # GCC 15 (core26) no longer pulls in <cstdint> transitively; upstream's
+      # Dockerfile.ubuntu applies the same fix.
+      grep -q '^#include <cstdint>' sdk/storage/azure-storage-common/src/structured_message_helper.cpp ||
+        sed -i '1i#include <cstdint>' sdk/storage/azure-storage-common/src/structured_message_helper.cpp
       for comp in core/azure-core storage/azure-storage-common \
                   storage/azure-storage-blobs storage/azure-storage-files-shares; do
         name="${comp#*/}"
@@ -272,23 +278,23 @@ parts:
       - libnuma-dev
       - libtbb-dev
       - libpugixml1v5
-      - libxml2
+      - libxml2-16
       - ocl-icd-opencl-dev
       - opencl-clhpp-headers
       - opencl-c-headers
       - python3-pip
-      - python3.12-dev
-    # Runtime libraries that core24 lacks. They are moved into ovms/lib by
+      - python3-dev
+    # Runtime libraries that core26 lacks. They are moved into ovms/lib by
     # package-ovms.sh so the tree stays self-contained.
     stage-packages:
-      - libxml2
-      - libcurl4
+      - libxml2-16
+      - libcurl4t64
     override-pull: |
       craftctl default
       craftctl set version="$(git describe --tags --abbrev=0 | sed 's/^v//')"
     override-build: |
       export OVMS_VERSION="$(git -C "$CRAFT_PART_SRC" describe --tags --abbrev=0 | sed 's/^v//')"
-      python3.12 -m pip install "Jinja2==3.1.6" "MarkupSafe==3.0.2" "numpy<2.0.0" --no-cache-dir
+      python3 -m pip install "Jinja2==3.1.6" "MarkupSafe==3.0.2" "numpy<2.0.0" --no-cache-dir --break-system-packages
       "$CRAFT_PROJECT_DIR/scripts/build-ovms.sh"
       "$CRAFT_PROJECT_DIR/scripts/package-ovms.sh"
 

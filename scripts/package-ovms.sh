@@ -94,7 +94,7 @@ version_out="$(LD_LIBRARY_PATH="$CRAFT_STAGE/ovms/lib" "$out/bin/ovms" --version
 echo "$version_out"
 ov_backend="$(echo "$version_out" | awk '/OpenVINO backend/ {print $3}')"
 # The pinned toolkit revision, from the note above the openvino-toolkit-dev part.
-toolkit_src="$(grep -oE 'openvino-toolkit-2404 [^ ]+ revision [0-9]+' "${CRAFT_PROJECT_DIR:?}/snap/snapcraft.yaml" | head -n1)"
+toolkit_src="$(grep -oE 'openvino-toolkit-2604 [^ ]+ revision [0-9]+' "${CRAFT_PROJECT_DIR:?}/snap/snapcraft.yaml" | head -n1)"
 [ -n "$toolkit_src" ]
 genai_ver="$(find "$CRAFT_STAGE/ovms/lib" -maxdepth 1 -name 'libopenvino_genai.so.*.*' -printf '%f\n' | sed 's/libopenvino_genai.so.//' | sort -V | tail -n1)"
 cat > "$out/metadata.json" <<EOF
@@ -105,7 +105,7 @@ cat > "$out/metadata.json" <<EOF
     "OPENVINO source": "${toolkit_src} snap",
     "oneTBB": "2021.13.1 (tpause backoff disabled)",
     "BAZEL_BUILD_FLAGS": "--strip=always --config=mp_on --//:distro=ubuntu",
-    "BASE": "core24 / Ubuntu 24.04"
+    "BASE": "core26 / Ubuntu 26.04"
 }
 EOF
 cat "$out/metadata.json"
