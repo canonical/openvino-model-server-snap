@@ -243,7 +243,7 @@ The workflows follow those of
   smoke-tests it on an `ubuntu-26.04` runner. The build needs the self-hosted xlarge
   runners.
 - `release.yaml` (pushes to `main`, or manual) builds the snap and uploads it
-  to `latest/edge` (`SNAP_STORE_PE_BOT` secret). It then tags the commit
+  to `latest/edge` (`SNAP_STORE_OPENVINO_MODEL_SERVER_2604` secret). It then tags the commit
   `<version>-rev<revision>` and creates a GitHub release with that tag. The
   release assets are made from the published revision: the `.snap`, the
   tarball and its `.sha256`.
