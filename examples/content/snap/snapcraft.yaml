@@ -1,10 +1,10 @@
 name: ovms-consumer-content
-base: core24
+base: core26
 version: "0.1"
-summary: Example consumer of openvino-model-server-2404 via the content interface
+summary: Example consumer of openvino-model-server-2604 via the content interface
 description: |
   Mounts the ovms/ and gpu-runtime/ trees of the installed
-  openvino-model-server-2404 snap at $SNAP/ovms and $SNAP/gpu-runtime at
+  openvino-model-server-2604 snap at $SNAP/ovms and $SNAP/gpu-runtime at
   runtime. Delivery mechanism 2 in the openvino-model-server-snap README.
 grade: devel
 confinement: strict
@@ -15,18 +15,18 @@ platforms:
 plugs:
   openvino-model-server:
     interface: content
-    content: openvino-model-server-2404
+    content: openvino-model-server-2604
     target: $SNAP/ovms
-    default-provider: openvino-model-server-2404
+    default-provider: openvino-model-server-2604
   # Drop this plug (and its mount point below) to bring your own GPU runtime.
   intel-gpu-runtime:
     interface: content
-    content: openvino-model-server-2404-gpu-runtime
+    content: openvino-model-server-2604-gpu-runtime
     target: $SNAP/gpu-runtime
-    default-provider: openvino-model-server-2404
+    default-provider: openvino-model-server-2604
   npu-libs:
     interface: content
-    content: npu-libs-2404
+    content: npu-libs-2604
     target: $SNAP/npu-libs
 
 parts:

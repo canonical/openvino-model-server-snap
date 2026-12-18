@@ -1,9 +1,9 @@
 name: ovms-consumer-stage-snap
-base: core24
+base: core26
 version: "0.1"
-summary: Example consumer of openvino-model-server-2404 via stage-snaps
+summary: Example consumer of openvino-model-server-2604 via stage-snaps
 description: |
-  Copies the ovms/ and gpu-runtime/ trees out of the openvino-model-server-2404
+  Copies the ovms/ and gpu-runtime/ trees out of the openvino-model-server-2604
   snap at build time. Delivery mechanism 1 in the openvino-model-server-snap
   README.
 grade: devel
@@ -17,14 +17,14 @@ plugs:
   # $SNAP/npu-libs next to $SNAP/ovms. Device access is the accel interface.
   npu-libs:
     interface: content
-    content: npu-libs-2404
+    content: npu-libs-2604
     target: $SNAP/npu-libs
 
 parts:
   openvino-model-server:
     plugin: nil
     stage-snaps:
-      - openvino-model-server-2404/latest/edge
+      - openvino-model-server-2604/latest/edge
     stage:
       - ovms
       # Remove this line to bring your own GPU runtime (see the README).

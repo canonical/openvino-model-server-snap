@@ -5,11 +5,11 @@ name: Upstream release check
 # worked out by .github/scripts/upstream-versions.py:
 #
 # - ovms: newest stable openvinotoolkit/model_server tag, but only if the
-#   openvino-toolkit-2404 <major>/stable track already has the OpenVINO
+#   openvino-toolkit-2604 <major>/stable track already has the OpenVINO
 #   version that OVMS release pins. Otherwise OVMS stays where it is and a
 #   warning is logged, so the snap never builds OVMS against a different
 #   OpenVINO than upstream does.
-# - openvino-toolkit-2404: pinned to the <major>/stable revision (store URL
+# - openvino-toolkit-2604: pinned to the <major>/stable revision (store URL
 #   and sha3-384) once it has the OpenVINO version that OVMS release pins.
 # - OpenCV, Azure SDK and oneTBB: the versions that OVMS release (and its
 #   OpenVINO) pin.
@@ -56,7 +56,7 @@ jobs:
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: automation/upstream-${{ steps.check.outputs.ovms_tag }}
-          base: main
+          base: openvino-model-server-2604
           delete-branch: true
           # Attribute the commit to the GitHub Actions bot rather than the user
           # who triggered the workflow (the default author is github.actor).
@@ -67,7 +67,7 @@ jobs:
             chore: update to openvinotoolkit/model_server ${{ steps.check.outputs.ovms_tag }}
 
             Bump OVMS and the dependencies it pins (OpenVINO
-            ${{ steps.check.outputs.openvino_version }} via openvino-toolkit-2404,
+            ${{ steps.check.outputs.openvino_version }} via openvino-toolkit-2604,
             OpenCV, Azure SDK, oneTBB), and the Intel GPU runtime bundle.
           body: |
             Automated update triggered by new upstream releases.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build, install and smoke-test the three consumer examples against a LOCAL
-# openvino-model-server-2404 snap and tarball, before anything is published.
+# openvino-model-server-2604 snap and tarball, before anything is published.
 # The store and release URLs in a temporary copy of each example are replaced
 # with the local files. The repo itself is not modified.
 #
@@ -30,7 +30,7 @@ for ex in "${examples[@]}"; do
       # stage-snaps only takes store names. A part with source-type: snap
       # unpacks the local file the same way.
       cp "$snap_file" "$d/ovms.snap"
-      sed -i '0,/    plugin: nil/s//    plugin: dump/; s|    stage-snaps:|    source: ovms.snap\n    source-type: snap\n    #stage-snaps:|; s|^      - openvino-model-server-2404/.*|      #&|' "$y"
+      sed -i '0,/    plugin: nil/s//    plugin: dump/; s|    stage-snaps:|    source: ovms.snap\n    source-type: snap\n    #stage-snaps:|; s|^      - openvino-model-server-2604/.*|      #&|' "$y"
       ;;
     content)
       sudo snap install --dangerous "$snap_file"
@@ -50,8 +50,8 @@ for ex in "${examples[@]}"; do
   name="ovms-consumer-$ex"; [ "$ex" = stage-snap ] && name=ovms-consumer-stage-snap
   sudo snap install --dangerous "$d"/*.snap
   if [ "$ex" = content ]; then
-    sudo snap connect "$name:openvino-model-server" openvino-model-server-2404:openvino-model-server
-    sudo snap connect "$name:intel-gpu-runtime" openvino-model-server-2404:intel-gpu-runtime
+    sudo snap connect "$name:openvino-model-server" openvino-model-server-2604:openvino-model-server
+    sudo snap connect "$name:intel-gpu-runtime" openvino-model-server-2604:intel-gpu-runtime
   fi
   # NPU libraries: connected only if the intel-npu-driver snap is installed.
   if snap list intel-npu-driver >/dev/null 2>&1; then

@@ -1,9 +1,9 @@
 name: ovms-consumer-tarball
-base: core24
+base: core26
 version: "0.1"
-summary: Example consumer of the openvino-model-server-2404 release tarball
+summary: Example consumer of the openvino-model-server-2604 release tarball
 description: |
-  Unpacks the openvino-model-server-2404 release tarball (ovms/ and
+  Unpacks the openvino-model-server-2604 release tarball (ovms/ and
   gpu-runtime/) at build time. Delivery mechanism 3 in the
   openvino-model-server-snap README.
 grade: devel
@@ -15,13 +15,13 @@ platforms:
 plugs:
   npu-libs:
     interface: content
-    content: npu-libs-2404
+    content: npu-libs-2604
     target: $SNAP/npu-libs
 
 parts:
   openvino-model-server:
     plugin: dump
-    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev1/openvino-model-server-2404_amd64.tar.gz
+    source: https://github.com/canonical/openvino-model-server-snap/releases/download/2026.4.1-rev1/openvino-model-server-2604_amd64.tar.gz
     # source-checksum: sha256/<contents of the .sha256 release asset>
     stage:
       - ovms

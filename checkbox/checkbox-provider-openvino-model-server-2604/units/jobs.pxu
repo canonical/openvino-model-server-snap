@@ -54,9 +54,9 @@ flags: simple
 _summary: Check that the ovms app of the snap runs
 estimated_duration: 5s
 requires:
-  snap.name == 'openvino-model-server-2404'
+  snap.name == 'openvino-model-server-2604'
 command:
-  openvino-model-server-2404.ovms --version
+  openvino-model-server-2604.ovms --version
 
 id: ovms/check_tree
 category_id: openvino-model-server
@@ -64,10 +64,10 @@ flags: simple
 _summary: Check that the snap's ovms tree is self-contained
 estimated_duration: 30s
 requires:
-  snap.name == 'openvino-model-server-2404'
+  snap.name == 'openvino-model-server-2604'
   executable.name == 'objdump'
 command:
-  check-tree.sh /snap/openvino-model-server-2404/current/ovms
+  check-tree.sh /snap/openvino-model-server-2604/current/ovms
 
 id: ovms/smoke_cpu
 category_id: openvino-model-server
@@ -75,12 +75,12 @@ flags: simple
 _summary: Serve an LLM with the confined snap on CPU and get a chat completion
 estimated_duration: 5m
 requires:
-  snap.name == 'openvino-model-server-2404'
+  snap.name == 'openvino-model-server-2604'
 depends:
   ovms/version
 command:
-  MODEL_DIR=${SNAP_REAL_HOME}/snap/openvino-model-server-2404/common/models/smollm2-360m-int8-ov \
-    DEVICE=CPU smoke-test.sh openvino-model-server-2404.ovms
+  MODEL_DIR=${SNAP_REAL_HOME}/snap/openvino-model-server-2604/common/models/smollm2-360m-int8-ov \
+    DEVICE=CPU smoke-test.sh openvino-model-server-2604.ovms
 
 id: ovms/smoke_gpu
 category_id: openvino-model-server
@@ -88,13 +88,13 @@ flags: simple
 _summary: Serve an LLM with the confined snap on GPU and get a chat completion
 estimated_duration: 5m
 requires:
-  snap.name == 'openvino-model-server-2404'
+  snap.name == 'openvino-model-server-2604'
   host_gpu.state == 'present'
 depends:
   ovms/version
 command:
-  MODEL_DIR=${SNAP_REAL_HOME}/snap/openvino-model-server-2404/common/models/smollm2-360m-int8-ov \
-    DEVICE=GPU smoke-test.sh openvino-model-server-2404.ovms
+  MODEL_DIR=${SNAP_REAL_HOME}/snap/openvino-model-server-2604/common/models/smollm2-360m-int8-ov \
+    DEVICE=GPU smoke-test.sh openvino-model-server-2604.ovms
 
 id: ovms/smoke_npu
 category_id: openvino-model-server
@@ -102,11 +102,11 @@ flags: simple
 _summary: Serve an LLM with the confined snap on NPU and get a chat completion
 estimated_duration: 5m
 requires:
-  snap.name == 'openvino-model-server-2404'
+  snap.name == 'openvino-model-server-2604'
   host_npu.state == 'present'
   snap.name == 'intel-npu-driver'
 depends:
   ovms/version
 command:
-  MODEL_DIR=${SNAP_REAL_HOME}/snap/openvino-model-server-2404/common/models/smollm2-360m-int8-ov \
-    DEVICE=NPU smoke-test.sh openvino-model-server-2404.ovms
+  MODEL_DIR=${SNAP_REAL_HOME}/snap/openvino-model-server-2604/common/models/smollm2-360m-int8-ov \
+    DEVICE=NPU smoke-test.sh openvino-model-server-2604.ovms

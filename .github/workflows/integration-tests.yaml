@@ -6,7 +6,7 @@ on:
     types:
       - completed
     branches:
-      - main
+      - openvino-model-server-2604
   workflow_dispatch:
 
 concurrency:
@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SNAP_NAME: openvino-model-server-2404
-  CHECKBOX_PROVIDER_NAME: checkbox-openvino-model-server-2404
+  SNAP_NAME: openvino-model-server-2604
+  CHECKBOX_PROVIDER_NAME: checkbox-openvino-model-server-2604
   TEST_OBSERVER_URL: https://test-observer-api.canonical.com
   # Lab history release to select devices from and record results under.
   LAB_UBUNTU_RELEASE: ubuntu-26.04
@@ -33,7 +33,7 @@ jobs:
         id: snap-info
         run: |
           for attempt in {1..5}; do
-            edge_line=$(snap info openvino-model-server-2404 | grep latest/edge || true)
+            edge_line=$(snap info openvino-model-server-2604 | grep latest/edge || true)
             [ -n "$edge_line" ] && break
             echo "snap info returned no latest/edge line (attempt $attempt), retrying..."
             sleep 60
@@ -43,7 +43,7 @@ jobs:
           # A "^" entry means latest/edge follows a higher-risk channel.
           if [ "$version" = "^" ]; then
             for risk in beta candidate stable; do
-              line=$(snap info openvino-model-server-2404 | grep "latest/$risk" || true)
+              line=$(snap info openvino-model-server-2604 | grep "latest/$risk" || true)
               v=$(echo "$line" | awk '{print $2}')
               if [ -n "$v" ] && [ "$v" != "^" ]; then
                 version="$v"; revision=$(echo "$line" | cut -d "(" -f2 | cut -d ")" -f1); break
@@ -78,6 +78,7 @@ jobs:
         uses: snapcore/action-build@v1
         id: build
         with:
+          snapcraft-channel: 9.x/stable
           path: ${{ steps.snapcraft-yaml.outputs.project-root }}
           snapcraft-args: "-o ${{ env.CHECKBOX_PROVIDER_NAME }}.snap"
       - name: Upload snap artifact

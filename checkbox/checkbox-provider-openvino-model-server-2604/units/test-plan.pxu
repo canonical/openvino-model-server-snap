@@ -1,4 +1,4 @@
-id: openvino-model-server-2404
+id: openvino-model-server-2604
 unit: test plan
 _name: OpenVINO Model Server snap tests
 include:

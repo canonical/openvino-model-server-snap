@@ -5,7 +5,7 @@ it in place.
 The OVMS release decides everything else, because OVMS pins its dependencies:
 
   ovms part           newest stable openvinotoolkit/model_server tag (vX.Y[.Z])
-  openvino-toolkit    the openvino-toolkit-2404 revision on <major>/stable,
+  openvino-toolkit    the openvino-toolkit-2604 revision on <major>/stable,
                       which must have the OpenVINO version OVMS pins
                       (versions.mk). The part is pinned to that revision's
                       store download URL and sha3-384. If the track doesn't
@@ -34,7 +34,7 @@ import urllib.error
 import urllib.request
 
 YAML = sys.argv[1] if len(sys.argv) > 1 else "snap/snapcraft.yaml"
-TOOLKIT = "openvino-toolkit-2404"
+TOOLKIT = "openvino-toolkit-2604"
 
 # The Snap Store (and GitHub) API fail transiently, so retry with exponential
 # backoff: waits of 30, 60, 120, 240 and 480 s (about 15 minutes) before giving
@@ -118,12 +118,9 @@ def set_tag(text, part, tag):
 
 # --- resolve ------------------------------------------------------------------
 def gpu_driver(makefile, versions):
-    """Ubuntu 24.04 GPU driver: quoted in the Makefile up to 2026.4,
-    GPU_DRIVER_VERSION_UBUNTU24 in versions.mk from 2026.5."""
-    m = re.search(r"ifeq \(\$\(BASE_OS_TAG\),24\.04\)[^\n]*\n(?:[^\n]*\n){0,3}?\s*INSTALL_DRIVER_VERSION \?= \"([^\"]+)\"", makefile)
-    if m:
-        return m.group(1)
-    return search(r"(?m)^GPU_DRIVER_VERSION_UBUNTU24\s*\?=\s*(\S+)", versions, "Ubuntu 24.04 GPU driver version")
+    """Ubuntu 26.04 GPU driver: GPU_DRIVER_VERSION_UBUNTU26 in versions.mk
+    (2026.5 onwards; earlier releases have no 26.04 build)."""
+    return search(r"(?m)^GPU_DRIVER_VERSION_UBUNTU26\s*\?=\s*(\S+)", versions, "Ubuntu 26.04 GPU driver version")
 
 
 def ovms_deps(tag):
@@ -131,7 +128,7 @@ def ovms_deps(tag):
     versions = gh_file("openvinotoolkit/model_server", "versions.mk", tag)
     dockerfile = gh_file("openvinotoolkit/model_server", "Dockerfile.ubuntu", tag)
     makefile = gh_file("openvinotoolkit/model_server", "Makefile", tag)
-    pkg = search(r"DLDT_PACKAGE_URL_UBUNTU24\s*\?=\s*\S+_(\d+\.\d+\.\d+)[.\w]*_x86_64\.tar\.gz", versions, "OpenVINO version in versions.mk")
+    pkg = search(r"DLDT_PACKAGE_URL_UBUNTU26\s*\?=\s*\S+_(\d+\.\d+\.\d+)[.\w]*_x86_64\.tar\.gz", versions, "OpenVINO version in versions.mk")
     deps = {
         "openvino": pkg,
         "opencv": search(r"ARG OPENCV_VERSION=(\S+)", dockerfile, "OPENCV_VERSION"),
@@ -224,7 +221,7 @@ def main():
     rows += [f"| {k} | `{cur[k]}` | `{new[k]}`{' (changed)' if cur[k] != new[k] else ''} |" for k in new]
     summary = "\n".join(rows) + (
         f"\n\nOpenVINO pinned by OVMS {tag}: `{deps['openvino']}`. GPU driver in the OVMS {tag} "
-        f"Ubuntu 24.04 GPU image (for reference): `{deps['gpu-driver']}`.")
+        f"Ubuntu 26.04 GPU image (for reference): `{deps['gpu-driver']}`.")
     if warnings:
         summary += "\n\n" + "\n".join(f"> [!WARNING]\n> {w}" for w in warnings)
     print(summary)

@@ -7,7 +7,7 @@ on:
       - 'scripts/**'
       - '.github/workflows/release.yaml'
     branches:
-      - main
+      - openvino-model-server-2604
   workflow_dispatch:
 
 concurrency:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  SNAP_NAME: openvino-model-server-2404
+  SNAP_NAME: openvino-model-server-2604
 
 jobs:
   release:
@@ -35,6 +35,7 @@ jobs:
         uses: snapcore/action-build@v1
         id: build
         with:
+          snapcraft-channel: 9.x/stable
           path: ${{ steps.snapcraft-yaml.outputs.project-root }}
       - name: Review the built snap
         uses: diddlesnaps/snapcraft-review-action@v1
@@ -106,7 +107,7 @@ jobs:
   tag:
     name: Push tag for revision
     needs: resolve-snap-info
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/openvino-model-server-2604' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -163,7 +164,7 @@ jobs:
       - name: Check the tree is self-contained
         shell: bash
         run: |
-          sudo snap install core24
+          sudo snap install core26
           unsquashfs -q -d unpacked snap.snap ovms
           tests/check-tree.sh unpacked/ovms
       - name: List the component versions

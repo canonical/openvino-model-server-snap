@@ -3,8 +3,8 @@
 # completion request.
 #
 # Usage: tests/smoke-test.sh <ovms-command...>
-#   tests/smoke-test.sh openvino-model-server-2404.ovms          # installed snap
-#   tests/smoke-test.sh ./ovms/bin/ovms                          # unpacked tree (Ubuntu 24.04 host)
+#   tests/smoke-test.sh openvino-model-server-2604.ovms          # installed snap
+#   tests/smoke-test.sh ./ovms/bin/ovms                          # unpacked tree (Ubuntu 26.04 host)
 #
 # Environment:
 #   MODEL_DIR  where the model is downloaded/reused. Default for a snap

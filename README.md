@@ -1,19 +1,19 @@
-# openvino-model-server-2404
+# openvino-model-server-2604
 
-[![openvino-model-server-2404](https://img.shields.io/snapcraft/v/openvino-model-server-2404/latest/stable?label=latest%2Fstable)](https://snapcraft.io/openvino-model-server-2404)
+[![openvino-model-server-2604](https://img.shields.io/snapcraft/v/openvino-model-server-2604/latest/stable?label=latest%2Fstable)](https://snapcraft.io/openvino-model-server-2604)
 
 OpenVINO Model Server (OVMS) built from source against the OpenVINO runtime of
-the [openvino-toolkit-2404](https://snapcraft.io/openvino-toolkit-2404)
+the [openvino-toolkit-2604](https://snapcraft.io/openvino-toolkit-2604)
 snap (a pinned 2026/stable revision), for use by inference snaps.
 
 | Component        | Source                                                        |
 |------------------|---------------------------------------------------------------|
 | OVMS             | Upstream release (`--config=mp_on`: MediaPipe on, no Python support) |
-| OpenVINO         | OpenVINO, GenAI and tokenizers from openvino-toolkit-2404     |
+| OpenVINO         | OpenVINO, GenAI and tokenizers from openvino-toolkit-2604     |
 | oneTBB           | Built with the `tpause` backoff disabled ([openvino-toolkit-snap#54](https://github.com/canonical/openvino-toolkit-snap/issues/54)) |
 | OpenCV           | Same module set as upstream OVMS                              |
 | GPU runtime      | intel-compute-runtime-bundle                                  |
-| Base             | core24                                                        |
+| Base             | core26                                                        |
 
 The component versions of each build are listed in the GitHub release notes
 and in `ovms/metadata.json` and `gpu-runtime/VERSION` inside the snap. The
@@ -60,13 +60,13 @@ for the NPU device node `/dev/accel/accel*`.
 Using the standalone snap:
 
 ```
-sudo snap install openvino-model-server-2404 --edge
+sudo snap install openvino-model-server-2604 --edge
 sudo snap install intel-npu-driver --edge            # NPU only
-sudo snap connect openvino-model-server-2404:npu-libs  intel-npu-driver:npu-libs
-# Models live in the snap's $SNAP_USER_DATA (~/snap/openvino-model-server-2404/current).
+sudo snap connect openvino-model-server-2604:npu-libs  intel-npu-driver:npu-libs
+# Models live in the snap's $SNAP_USER_DATA (~/snap/openvino-model-server-2604/current).
 # The snap has no home plug, so it can't read other directories in $HOME.
-M=~/snap/openvino-model-server-2404/current/models
-openvino-model-server-2404.ovms --source_model OpenVINO/Qwen3-4B-int4-ov \
+M=~/snap/openvino-model-server-2604/current/models
+openvino-model-server-2604.ovms --source_model OpenVINO/Qwen3-4B-int4-ov \
   --model_repository_path $M --rest_port 8000 --target_device GPU
 ```
 
@@ -116,14 +116,14 @@ option, and your snap stays self-contained.
 plugs:
   npu-libs:
     interface: content
-    content: npu-libs-2404
+    content: npu-libs-2604
     target: $SNAP/npu-libs
 
 parts:
   openvino-model-server:
     plugin: nil
     stage-snaps:
-      - openvino-model-server-2404/latest/edge
+      - openvino-model-server-2604/latest/edge
     stage:
       - ovms
       - gpu-runtime       # remove to bring your own GPU runtime
@@ -141,7 +141,7 @@ Full example: `examples/stage-snap/`.
 
 ### 2. Content interface (run time)
 
-The trees are mounted from the installed `openvino-model-server-2404` snap.
+The trees are mounted from the installed `openvino-model-server-2604` snap.
 Your snap stays small and receives OVMS updates without being rebuilt, but it
 depends on a second snap being installed and connected.
 
@@ -149,14 +149,14 @@ depends on a second snap being installed and connected.
 plugs:
   openvino-model-server:
     interface: content
-    content: openvino-model-server-2404
+    content: openvino-model-server-2604
     target: $SNAP/ovms
-    default-provider: openvino-model-server-2404
+    default-provider: openvino-model-server-2604
   intel-gpu-runtime:        # omit to bring your own GPU runtime
     interface: content
-    content: openvino-model-server-2404-gpu-runtime
+    content: openvino-model-server-2604-gpu-runtime
     target: $SNAP/gpu-runtime
-    default-provider: openvino-model-server-2404
+    default-provider: openvino-model-server-2604
   # + npu-libs as above; add accel to the app's plugs
 ```
 
@@ -164,10 +164,10 @@ snapd creates the content mount points itself. Run `$SNAP/ovms/bin/ovms-env $SNA
 wrapper that checks the connection: `examples/content/`.
 
 ```
-sudo snap install openvino-model-server-2404 --edge
+sudo snap install openvino-model-server-2604 --edge
 sudo snap install --dangerous ovms-consumer-content_0.1_amd64.snap
-sudo snap connect ovms-consumer-content:openvino-model-server openvino-model-server-2404:openvino-model-server
-sudo snap connect ovms-consumer-content:intel-gpu-runtime openvino-model-server-2404:intel-gpu-runtime
+sudo snap connect ovms-consumer-content:openvino-model-server openvino-model-server-2604:openvino-model-server
+sudo snap connect ovms-consumer-content:intel-gpu-runtime openvino-model-server-2604:intel-gpu-runtime
 ```
 
 The provider has two content slots, so `snap connect` needs the slot name.
@@ -175,7 +175,7 @@ The provider has two content slots, so `snap connect` needs the slot name.
 ### 3. Release tarball (build time)
 
 Each GitHub release (tag `<version>-rev<revision>`, matching the store
-revision) has `openvino-model-server-2404_amd64.tar.gz`, its
+revision) has `openvino-model-server-2604_amd64.tar.gz`, its
 `.sha256` and the `.snap` attached. The tarball contains the same `ovms/` and
 `gpu-runtime/` trees as that snap revision, unpacked from the published snap.
 You can use it in a snap (pick the release tag you want):
@@ -184,7 +184,7 @@ You can use it in a snap (pick the release tag you want):
 parts:
   openvino-model-server:
     plugin: dump
-    source: https://github.com/canonical/openvino-model-server-snap/releases/download/<version>-rev<revision>/openvino-model-server-2404_amd64.tar.gz
+    source: https://github.com/canonical/openvino-model-server-snap/releases/download/<version>-rev<revision>/openvino-model-server-2604_amd64.tar.gz
     source-checksum: sha256/<from the .sha256 asset>
     stage:
       - ovms
@@ -192,7 +192,7 @@ parts:
 ```
 
 Plugs, the npu-libs mount point and the app are the same as in the stage-snaps
-example. You can also unpack the tarball on an Ubuntu 24.04 host and run
+example. You can also unpack the tarball on an Ubuntu 26.04 host and run
 `ovms/bin/ovms-env ovms/bin/ovms` directly. Full example: `examples/tarball/`.
 
 ### Which one?
@@ -203,7 +203,7 @@ example. You can also unpack the tarball on an Ubuntu 24.04 host and run
 | OVMS update | rebuild consumer | refresh provider | rebuild consumer |
 | Pinning | store channel | none (provider decides) | exact URL + checksum |
 | Extra install/connect step | no | yes | no |
-| Usable outside snaps | no | no | yes (24.04 host) |
+| Usable outside snaps | no | no | yes (26.04 host) |
 
 ## Building
 
@@ -218,7 +218,7 @@ disk.
 
 ```
 tests/check-tree.sh <dir-containing-bin-and-lib>   # self-containment, plugins, no tpause in TBB
-tests/smoke-test.sh openvino-model-server-2404.ovms   # installed snap, CPU chat completion
+tests/smoke-test.sh openvino-model-server-2604.ovms   # installed snap, CPU chat completion
 tests/smoke-test.sh ./ovms/bin/ovms-env ./ovms/bin/ovms   # unpacked tarball
 DEVICE=GPU tests/smoke-test.sh ...                    # or DEVICE=NPU
 DEVICES="CPU GPU NPU" tests/test-examples.sh <snap> <tarball> [stage-snap content tarball]
@@ -226,7 +226,7 @@ DEVICES="CPU GPU NPU" tests/test-examples.sh <snap> <tarball> [stage-snap conten
                       # local, unpublished artifacts (needs snapcraft + sudo)
 ```
 
-`check-tree.sh` resolves every library with the core24 loader and core24
+`check-tree.sh` resolves every library with the core26 loader and core26
 library directories only. A library that is missing from the tree, or that
 would come from the host, therefore makes it fail.
 
@@ -239,8 +239,8 @@ The workflows follow those of
   the snap, runs the store review tools and `check-tree.sh`, installs the snap
   and runs the confined CPU smoke test, then builds the release tarball from
   the snap. The tarball is not smoke-tested there, because the runner is
-  Ubuntu 22.04 and the tarball needs a 24.04 userspace. `release.yaml`
-  smoke-tests it on an `ubuntu-24.04` runner. The build needs the self-hosted xlarge
+  Ubuntu 22.04 and the tarball needs a 26.04 userspace. `release.yaml`
+  smoke-tests it on an `ubuntu-26.04` runner. The build needs the self-hosted xlarge
   runners.
 - `release.yaml` (pushes to `main`, or manual) builds the snap and uploads it
   to `latest/edge` (`SNAP_STORE_PE_BOT` secret). It then tags the commit
@@ -261,9 +261,9 @@ The workflows follow those of
 - `cla.yaml` checks that pull request authors have signed the Canonical CLA.
 - `upstream-release-check.yaml` (weekly, or manual) runs
   `.github/scripts/upstream-versions.py` and opens one PR that bumps OVMS and
-  everything it pins: the `openvino-toolkit-2404` revision, OpenCV, the Azure SDK
+  everything it pins: the `openvino-toolkit-2604` revision, OpenCV, the Azure SDK
   and oneTBB, plus the newest `intel-compute-runtime-bundle` tag. A new OVMS
-  release is only picked up once `openvino-toolkit-2404` `<major>/stable` has
+  release is only picked up once `openvino-toolkit-2604` `<major>/stable` has
   the OpenVINO version it pins. Until then a warning is logged.
 
 Release flow: merge to `main` → snap is on `latest/edge`, a

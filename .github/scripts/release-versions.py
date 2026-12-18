@@ -46,7 +46,7 @@ def toolkit_source(manifest, metadata):
     part = manifest["parts"].get("openvino-toolkit-dev", {})
     m = re.search(r"_(\d+)\.snap$", part.get("source") or "")
     if m:
-        return f"openvino-toolkit-2404 revision {m[1]}"
+        return f"openvino-toolkit-2604 revision {m[1]}"
     return ", ".join(part.get("stage-snaps") or [])
 
 

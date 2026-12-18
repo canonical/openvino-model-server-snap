@@ -36,7 +36,7 @@ rm -fv "$out"/lib/libopenvino* "$out"/lib/libtbb*
 cp -vP "$CRAFT_STAGE"/opt/azure-sdk/lib/libazure-*.so* "$out/lib/"
 cp -vP "$CRAFT_STAGE"/opt/opencv/lib/*.so* "$out/lib/"
 
-# stage-packages (libcurl4, libxml2 and the dependencies core24 lacks): move
+# stage-packages (libcurl4, libxml2 and the dependencies core26 lacks): move
 # them from usr/lib/<triplet> into ovms/lib, and keep their copyright files.
 if [ -d "$CRAFT_PART_INSTALL/usr/lib/$triplet" ]; then
   find "$CRAFT_PART_INSTALL/usr/lib/$triplet" -maxdepth 1 -name '*.so*' \
