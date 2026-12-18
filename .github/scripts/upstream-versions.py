@@ -5,7 +5,8 @@ it in place.
 The OVMS release decides everything else, because OVMS pins its dependencies:
 
   ovms part           newest stable openvinotoolkit/model_server tag (vX.Y[.Z])
-  openvino-toolkit    the openvino-toolkit-2604 revision on <major>/stable,
+  openvino-toolkit    the openvino-toolkit-2604 revision on latest/stable
+                      (TOOLKIT_TRACK; set it to None to use <major>/stable),
                       which must have the OpenVINO version OVMS pins
                       (versions.mk). The part is pinned to that revision's
                       store download URL and sha3-384. If the track doesn't
@@ -35,6 +36,9 @@ import urllib.request
 
 YAML = sys.argv[1] if len(sys.argv) > 1 else "snap/snapcraft.yaml"
 TOOLKIT = "openvino-toolkit-2604"
+# openvino-toolkit-2604 only has the latest track for now. None means the
+# <OpenVINO major>/stable track, as openvino-toolkit-2404 uses.
+TOOLKIT_TRACK = "latest"
 
 # The Snap Store (and GitHub) API fail transiently, so retry with exponential
 # backoff: waits of 30, 60, 120, 240 and 480 s (about 15 minutes) before giving
@@ -187,7 +191,7 @@ def main():
 
     tag = latest
     deps = ovms_deps(tag)
-    major = deps["openvino"].split(".")[0]
+    major = TOOLKIT_TRACK or deps["openvino"].split(".")[0]
     def track_version(major):
         return tracks[major]["version"] if major in tracks else "no such track"
 
@@ -196,7 +200,7 @@ def main():
                         f"{track_version(major)}. Keeping OVMS at {cur['ovms']}.")
         tag = cur["ovms"]
         deps = ovms_deps(tag)
-        major = deps["openvino"].split(".")[0]
+        major = TOOLKIT_TRACK or deps["openvino"].split(".")[0]
 
     # Only move the toolkit pin to a revision with the OpenVINO version OVMS
     # pins. A new revision of the same version (a toolkit rebuild) is picked up.

@@ -65,7 +65,7 @@ parts:
   #
   # Pinned to one store revision (stage-snaps only takes a channel), so a
   # rebuild gets the same toolkit even when the channel moves. Updated by
-  # .github/scripts/upstream-versions.py from openvino-toolkit-2604 <major>/stable.
+  # .github/scripts/upstream-versions.py from openvino-toolkit-2604 latest/stable.
   # openvino-toolkit-2604 latest/stable revision 1 (2026.5.1)
   openvino-toolkit-dev:
     plugin: dump
