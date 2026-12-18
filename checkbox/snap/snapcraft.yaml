@@ -8,7 +8,7 @@ version: '1.0.0'
 confinement: classic
 grade: stable
 
-base: core24
+base: core26
 
 # Here are the available applications of the checkbox provider for the openvino-model-server-2604 snap
 # To run : snap run checkbox-openvino-model-server-2604.<app>
@@ -53,23 +53,23 @@ parts:
     source-type: local
     build-snaps:
       - checkbox-provider-tools
-      - checkbox24
+      - checkbox26
     build-attributes:
       - enable-patchelf
       # See: https://snapcraft.io/docs/linters-classic
-      # This patches the python interpreter to allow use of the dynamic linker from core24
+      # This patches the python interpreter to allow use of the dynamic linker from core26
     stage-packages:
       - binutils  # objdump, for check-tree.sh
       - curl
       - python3-minimal
-      - python3.12-minimal
+      - python3.14-minimal
       # This provides a python interpreter for checkbox to use that works properly with classic confinement
     override-build: |
       # The provider jobs run the repository's tests/check-tree.sh and
       # tests/smoke-test.sh. Copy them into the provider's bin/ before
       # building (see the README); the build fails if they are missing.
       test -x bin/check-tree.sh && test -x bin/smoke-test.sh
-      for path in $(find "/snap/checkbox24/current/providers/" -mindepth 1 -maxdepth 1 -type d); do export PROVIDERPATH=$path${PROVIDERPATH:+:$PROVIDERPATH}; done
+      for path in $(find "/snap/checkbox26/current/providers/" -mindepth 1 -maxdepth 1 -type d); do export PROVIDERPATH=$path${PROVIDERPATH:+:$PROVIDERPATH}; done
       checkbox-provider-tools validate
       checkbox-provider-tools build
       checkbox-provider-tools install --layout=relocatable --prefix=/providers/checkbox-provider-openvino-model-server-2604 --root="$SNAPCRAFT_PART_INSTALL"

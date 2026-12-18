@@ -55,7 +55,7 @@ test_data:
     _run sudo snap refresh
     _run sudo snap install openvino-model-server-2604 --channel latest/edge
 
-    _run sudo snap install checkbox24
+    _run sudo snap install checkbox26
     _put attachments/test/checkbox-openvino-model-server-2604.snap :/home/ubuntu/checkbox-openvino-model-server-2604.snap
     _run sudo snap install --dangerous --classic /home/ubuntu/checkbox-openvino-model-server-2604.snap
 
