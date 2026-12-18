@@ -174,7 +174,7 @@ The provider has two content slots, so `snap connect` needs the slot name.
 
 ### 3. Release tarball (build time)
 
-Each GitHub release (tag `<version>-rev<revision>`, matching the store
+Each GitHub release (tag `<version>-rev<revision>-2604`, matching the store
 revision) has `openvino-model-server-2604_amd64.tar.gz`, its
 `.sha256` and the `.snap` attached. The tarball contains the same `ovms/` and
 `gpu-runtime/` trees as that snap revision, unpacked from the published snap.
@@ -184,7 +184,7 @@ You can use it in a snap (pick the release tag you want):
 parts:
   openvino-model-server:
     plugin: dump
-    source: https://github.com/canonical/openvino-model-server-snap/releases/download/<version>-rev<revision>/openvino-model-server-2604_amd64.tar.gz
+    source: https://github.com/canonical/openvino-model-server-snap/releases/download/<version>-rev<revision>-2604/openvino-model-server-2604_amd64.tar.gz
     source-checksum: sha256/<from the .sha256 asset>
     stage:
       - ovms
@@ -244,7 +244,9 @@ The workflows follow those of
   runners.
 - `release.yaml` (pushes to `main`, or manual) builds the snap and uploads it
   to `latest/edge` (`SNAP_STORE_OPENVINO_MODEL_SERVER_2604` secret). It then tags the commit
-  `<version>-rev<revision>` and creates a GitHub release with that tag. The
+  `<version>-rev<revision>-2604` and creates a GitHub pre-release with that tag,
+  named `<version>-2604-<n>`, linking the other base's release of the same
+  version if there is one. The
   release assets are made from the published revision: the `.snap`, the
   tarball and its `.sha256`.
 - `integration-tests.yaml` runs after a successful release (or manually). It
@@ -258,6 +260,8 @@ The workflows follow those of
   `TESTFLINGER_CLIENT_ID`, `TESTFLINGER_SECRET_KEY`,
   `PE_BOT_LAB_DEVICES_READ_AND_WRITE` and `TEST_OBSERVER_API_KEY_PRODUCTION`
   secrets. See `checkbox/README.md` to run the test plan by hand.
+- The release notification is only on the default branch (`main`); it
+  covers both bases.
 - `cla.yaml` checks that pull request authors have signed the Canonical CLA.
 - `upstream-release-check.yaml` (weekly, or manual) runs
   `.github/scripts/upstream-versions.py` and opens one PR that bumps OVMS and
@@ -266,9 +270,10 @@ The workflows follow those of
   release is only picked up once `openvino-toolkit-2604` `<major>/stable` has
   the OpenVINO version it pins. Until then a warning is logged.
 
-Release flow: merge to `main` → snap is on `latest/edge`, a
-`<version>-rev<revision>` GitHub release is created with the tarball, and the
-integration tests run → promote the revision in the store.
+Release flow: merge to `openvino-model-server-2604` → snap is on `latest/edge`, a
+`<version>-rev<revision>-2604` GitHub pre-release is created with the tarball,
+and the integration tests run → promote the revision in the store → run the
+release notification on `main`.
 
 ## License
 
