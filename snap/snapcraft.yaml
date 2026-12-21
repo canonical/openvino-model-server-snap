@@ -66,12 +66,12 @@ parts:
   # Pinned to one store revision (stage-snaps only takes a channel), so a
   # rebuild gets the same toolkit even when the channel moves. Updated by
   # .github/scripts/upstream-versions.py from openvino-toolkit-2404 <major>/stable.
-  # openvino-toolkit-2404 2026/stable revision 71 (2026.5.1)
+  # openvino-toolkit-2404 2026/stable revision 72 (2026.5.1)
   openvino-toolkit-dev:
     plugin: dump
-    source: https://api.snapcraft.io/api/v1/snaps/download/7dC17I9YNbwu44IronrxNcWtA0QT8nfq_71.snap
+    source: https://api.snapcraft.io/api/v1/snaps/download/7dC17I9YNbwu44IronrxNcWtA0QT8nfq_72.snap
     source-type: snap
-    source-checksum: sha3_384/d017e09a4a74f03b16560ade034ab79d7b9234946d54c02a13bb949d09de9604d65bd9853e24f42e10ff010e6ec49c49
+    source-checksum: sha3_384/e8061c117f0bd7567febce225bed4311bf6afa572aa96b55d1ce41ef65ef1e1277dac9adcab84d4b056138f3ba2014dd
     stage:
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/libopenvino*
       - usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/openvino-*
